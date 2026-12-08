@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Snake Lite</title>
+<title>Snake</title>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -296,7 +296,7 @@ html[data-h="l"] .card-info,html[data-h="l"] .unlock{font-size:13px}
 
 <div id="loading">
   <div class="logo">🐍</div>
-  <div class="loading-title">SNAKE LITE</div>
+  <div class="loading-title">SNAKE</div>
   <div class="loading-text">गेम शुरू हो रहा है...</div>
   <div class="loading-bar"><div class="loading-fill" id="loadingFill"></div></div>
   <div class="loading-percent" id="percent">0%</div>
@@ -831,7 +831,7 @@ const enemyPalettes = [
 ];
 
 function resize() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const dpr = Math.min(window.devicePixelRatio || 1, window.__dprCap || 1.5);
   W = SW();
   H = SH();
   canvas.width = W * dpr;
@@ -1828,16 +1828,15 @@ function draw() {
   ctx.strokeRect(-camX, -camY, WORLD, WORLD);
 
   /* खाना */
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.shadowBlur = 0;
+  const glintT = Date.now() / 300;
   for (const f of foods) {
     const x = f.x - camX, y = f.y - camY;
     if (x < -10 - cullM || y < -10 - cullM || x > W + 10 + cullM || y > H + 10 + cullM) continue;
-    ctx.font = (f.r * 2) + "px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.shadowColor = "rgba(0,0,0,.55)";
-    ctx.shadowBlur = 0;
     ctx.drawImage(emoSprite(f.e, f.g), x - f.r * 1.548, y - f.r * 1.548, f.r * 3.097, f.r * 3.097);
-    ctx.globalAlpha = 0.3 + 0.25 * Math.sin(Date.now() / 300 + f.x * 0.37 + f.y * 0.19);
+    ctx.globalAlpha = 0.3 + 0.25 * Math.sin(glintT + f.x * 0.37 + f.y * 0.19);
     ctx.beginPath();
     ctx.ellipse(x - f.r * 0.35, y - f.r * 0.4, f.r * 0.3, f.r * 0.14, -0.7, 0, Math.PI * 2);
     ctx.fillStyle = "#fff";
@@ -1950,6 +1949,9 @@ function draw() {
     ctx.fillText("🧲", ax, ay);
   }
 
+  const _mmNow = performance.now();
+  if (_mmNow - (window.__mmT || 0) < 90) return;
+  window.__mmT = _mmNow;
   const MM = 160, k = MM / WORLD;
   mctx.clearRect(0, 0, MM, MM);
 
@@ -2508,6 +2510,31 @@ $("restart").addEventListener("click", startGame);
 
 })();
 
+</script>
+
+<script>
+/* ===== लैग/हैंग रोकना: फोन धीमा पड़े तो ड्रॉइंग की बारीकी अपने-आप थोड़ी घटे ===== */
+(function(){
+  var caps = [1.5, 1.25, 1, 0.85], idx = 0, acc = 0, n = 0, last = 0;
+  var _loop = loop;
+  loop = function(now){
+    if(last){
+      var d = now - last;
+      if(d < 200){ acc += d; n++; }
+    }
+    last = now;
+    if(n >= 90){
+      var avg = acc / n;
+      acc = 0; n = 0;
+      if(avg > 24 && idx < caps.length - 1){
+        idx++;
+        window.__dprCap = caps[idx];
+        try{ resize(); }catch(e){}
+      }
+    }
+    _loop(now);
+  };
+})();
 </script>
 </div>
 </body>
