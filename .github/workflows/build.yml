@@ -70,28 +70,31 @@ jobs:
               defaultConfig {
                   applicationId 'com.shivam.snake'
                   minSdk 23
-                  targetSdk 28
-                  versionCode 1
-                  versionName '1.0'
+                  targetSdk 35
+                  versionCode 2
+                  versionName '1.1'
               }
           }
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET"/>
               <application
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
                   android:label="Snake"
+                  android:allowBackup="false"
                   android:hardwareAccelerated="true">
+
                   <activity
                       android:name=".MainActivity"
-                      android:screenOrientation="landscape"
-                      android:exported="true">
+                      android:exported="true"
+                      android:screenOrientation="landscape">
+
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
+
                   </activity>
               </application>
           </manifest>
@@ -116,6 +119,7 @@ jobs:
 
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(true);
 
                   web.setWebViewClient(new WebViewClient());
                   setContentView(web);
